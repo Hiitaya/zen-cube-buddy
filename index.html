@@ -25,12 +25,12 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.5;
-      padding: 16px 14px 40px;
+      padding: 16px 14px 48px;
     }
     .wrap { max-width: 460px; margin: 0 auto; }
     header {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
     .badge {
@@ -40,42 +40,65 @@
     .badge.on { background: var(--ink); color: #fff; border-color: var(--ink); }
     .card {
       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-      padding: 16px; margin-bottom: 12px;
+      padding: 15px; margin-bottom: 12px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     h2 { font-size: 15px; margin: 0 0 10px; font-weight: 700; }
     .hint { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      font-size: 13px; font-weight: 700; padding: 9px 6px; border-radius: 12px;
+      cursor: pointer; min-width: 0; flex: none;
+    }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
     button {
       appearance: none; border: 1px solid var(--ink); background: var(--ink); color: #fff;
-      font-size: 14px; font-weight: 600; padding: 11px 14px; border-radius: 12px;
-      cursor: pointer; flex: 1; min-width: 110px;
+      font-size: 14px; font-weight: 600; padding: 10px 14px; border-radius: 12px;
+      cursor: pointer; flex: 1; min-width: 100px;
     }
     button.sec { background: #fff; color: var(--ink); border-color: var(--line); }
     button.danger { background: #fff; color: var(--err); border-color: #fecaca; }
+    button.sm { padding: 7px 10px; font-size: 13px; min-width: 64px; flex: none; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .kv { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 13px; }
+    .kv { display: grid; grid-template-columns: 94px 1fr; gap: 6px 10px; font-size: 13px; }
     .kv .k { color: var(--muted); }
     .kv .v { font-weight: 600; word-break: break-all; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
-    input, select {
-      width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
-      font-size: 15px; background: #faf9f6; color: var(--ink);
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      font-size: 15px; background: #faf9f6; color: var(--ink); font-family: inherit;
     }
+    textarea { min-height: 92px; resize: vertical; }
+    .chk-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; font-weight: 600; }
+    .chk-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
     .pw-wrap { position: relative; }
     .pw-toggle {
       position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
       background: transparent; border: none; color: var(--muted); font-size: 12px;
       padding: 6px 8px; min-width: auto; flex: none;
     }
-    .net-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 220px; overflow-y: auto; }
-    .net-item {
-      display: flex; justify-content: space-between; align-items: center;
+    .net-list, .quote-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 220px; overflow-y: auto; }
+    .net-item, .quote-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
-      background: #faf9f6; cursor: pointer; font-size: 14px;
+      background: #faf9f6; font-size: 13px;
     }
+    .net-item { cursor: pointer; font-size: 14px; }
     .net-item:active { background: #ece9e1; }
-    .net-meta { font-size: 12px; color: var(--muted); }
+    .net-meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .alarm-card {
+      border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 8px; background: #faf9f6;
+    }
+    .alarm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .alarm-time { width: 112px; padding: 6px 8px; font-size: 16px; font-weight: 700; }
+    .alarm-grid { display: grid; grid-template-columns: 1fr 110px; gap: 6px; margin-top: 8px; }
+    .clock-big { font-size: 28px; font-weight: 800; letter-spacing: 0.02em; text-align: center; padding: 8px 0; }
     .log {
       font-size: 13px; padding: 10px 12px; border-radius: 10px;
       background: #f3f1eb; color: var(--ink); min-height: 20px;
@@ -94,55 +117,173 @@
 
     <div class="card">
       <p class="hint">
-        เปิด <b>บลูทูธ</b> บนเครื่อง ZEN CUBE ที่หน้า <b>1C (โหมดพกพา)</b> แล้วกดปุ่มเชื่อมต่อด้านล่าง
+        เปิด <b>บลูทูธ</b> บนเครื่อง ZEN CUBE ที่หน้า <b>1C (โหมดพกพา)</b> แล้วกดปุ่มเชื่อมต่อ
       </p>
       <div class="row">
         <button id="btnConnect">เชื่อมต่อ ZEN-CUBE</button>
         <button id="btnDisconnect" class="sec hidden">ตัดการเชื่อมต่อ</button>
+        <button id="btnBleOff" class="danger hidden">ปิด BLE</button>
       </div>
-      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Chrome Android · Offline PWA)</div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v2)</div>
     </div>
 
     <div id="panelConnected" class="hidden">
-      <div class="card">
-        <h2>สถานะเครื่อง</h2>
-        <div class="kv">
-          <div class="k">เฟิร์มแวร์</div><div class="v" id="stFw">-</div>
-          <div class="k">แบตเตอรี่</div><div class="v" id="stBat">-</div>
-          <div class="k">Wi-Fi ตอนนี้</div><div class="v" id="stWifi">-</div>
-          <div class="k">Wi-Fi 1 (หลัก)</div><div class="v" id="stSsid1">-</div>
-          <div class="k">Wi-Fi 2 (สำรอง)</div><div class="v" id="stSsid2">-</div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="wifi">Wi-Fi</button>
+        <button class="tab-btn" data-tab="quotes">คำคม</button>
+        <button class="tab-btn" data-tab="alarms">ปลุก</button>
+        <button class="tab-btn" data-tab="time">เวลา</button>
+      </div>
+
+      <!-- TAB 1: Wi-Fi & Status -->
+      <div id="tab-wifi" class="tab-pane">
+        <div class="card">
+          <h2>สถานะเครื่อง</h2>
+          <div class="kv">
+            <div class="k">เฟิร์มแวร์</div><div class="v" id="stFw">-</div>
+            <div class="k">แบตเตอรี่</div><div class="v" id="stBat">-</div>
+            <div class="k">Wi-Fi ตอนนี้</div><div class="v" id="stWifi">-</div>
+            <div class="k">Wi-Fi 1 (หลัก)</div><div class="v" id="stSsid1">-</div>
+            <div class="k">Wi-Fi 2 (สำรอง)</div><div class="v" id="stSsid2">-</div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button id="btnRefresh" class="sec">รีเฟรชสถานะ</button>
+          </div>
         </div>
-        <div class="row" style="margin-top:12px;">
-          <button id="btnRefresh" class="sec">รีเฟรชสถานะ</button>
-          <button id="btnBleOff" class="danger">ปิด BLE บนเครื่อง</button>
+
+        <div class="card">
+          <h2>ตั้งค่า Wi-Fi ด่วน</h2>
+          <div class="row">
+            <button id="btnScan" class="sec">สแกน Wi-Fi รอบตัว</button>
+          </div>
+          <div id="netList" class="net-list hidden"></div>
+
+          <label for="wifiSlot">บันทึกในช่อง</label>
+          <select id="wifiSlot">
+            <option value="1">Wi-Fi 1 (หลัก)</option>
+            <option value="2">Wi-Fi 2 (สำรอง / คาเฟ่ / Hotspot)</option>
+          </select>
+
+          <label for="wifiSsid">ชื่อ Wi-Fi (SSID)</label>
+          <input id="wifiSsid" type="text" placeholder="เลือกจากรายการ หรือพิมพ์ชื่อ Wi-Fi" autocomplete="off" />
+
+          <label for="wifiPass">รหัสผ่าน Wi-Fi</label>
+          <div class="pw-wrap">
+            <input id="wifiPass" type="password" placeholder="เว้นว่างได้ถ้าไม่มีรหัส" autocomplete="off" />
+            <button type="button" id="btnPwToggle" class="pw-toggle">แสดง</button>
+          </div>
+
+          <div class="row" style="margin-top:14px;">
+            <button id="btnSaveWifi">บันทึกและเชื่อมต่อ Wi-Fi</button>
+          </div>
         </div>
       </div>
 
-      <div class="card">
-        <h2>ตั้งค่า Wi-Fi ด่วน</h2>
-        <div class="row">
-          <button id="btnScan" class="sec">สแกน Wi-Fi รอบตัว</button>
-        </div>
-        <div id="netList" class="net-list hidden"></div>
-
-        <label for="wifiSlot">บันทึกในช่อง</label>
-        <select id="wifiSlot">
-          <option value="1">Wi-Fi 1 (หลัก)</option>
-          <option value="2">Wi-Fi 2 (สำรอง / คาเฟ่ / Hotspot)</option>
-        </select>
-
-        <label for="wifiSsid">ชื่อ Wi-Fi (SSID)</label>
-        <input id="wifiSsid" type="text" placeholder="เลือกจากรายการ หรือพิมพ์ชื่อ Wi-Fi" autocomplete="off" />
-
-        <label for="wifiPass">รหัสผ่าน Wi-Fi</label>
-        <div class="pw-wrap">
-          <input id="wifiPass" type="password" placeholder="เว้นว่างได้ถ้าไม่มีรหัส" autocomplete="off" />
-          <button type="button" id="btnPwToggle" class="pw-toggle">แสดง</button>
+      <!-- TAB 2: Quotes (SD /quotes/quotes.txt) -->
+      <div id="tab-quotes" class="tab-pane hidden">
+        <div class="card">
+          <h2>ส่งคำคมลง ZEN CUBE (ออฟไลน์ได้)</h2>
+          <p class="hint">
+            บันทึกลง <code>/quotes/quotes.txt</code> บน MicroSD — ใส่ชื่อผู้แต่งด้วย <code> — ชื่อ</code> ได้ (วางหลายบรรทัดพร้อมกันได้)
+          </p>
+          <textarea id="quoteInput" placeholder="เช่น ความสงบเริ่มต้นเมื่อใจหยุดวิ่งตามความคิด — ติช นัท ฮันห์"></textarea>
+          <label class="chk-row">
+            <input id="quoteShowNow" type="checkbox" checked />
+            แสดงบนหน้า 5D ทันทีหลังบันทึก
+          </label>
+          <div class="row" style="margin-top:12px;">
+            <button id="btnAddQuote">ส่งคำคมลงเครื่อง</button>
+            <button id="btnNextQuote" class="sec">สุ่มคำคมถัดไป</button>
+          </div>
         </div>
 
-        <div class="row" style="margin-top:14px;">
-          <button id="btnSaveWifi">บันทึกและเชื่อมต่อ Wi-Fi</button>
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <h2 style="margin:0;">คำคมในเครื่อง (<span id="qtTotal">0</span>)</h2>
+            <button id="btnReloadQuotes" class="sec sm">โหลดใหม่</button>
+          </div>
+          <div class="hint" id="qtCur">กำลังแสดง: -</div>
+          <div id="quoteList" class="quote-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Alarms & Mindfulness Bell -->
+      <div id="tab-alarms" class="tab-pane hidden">
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <h2 style="margin:0;">นาฬิกาปลุก (5 ชุด)</h2>
+            <button id="btnReloadAlarms" class="sec sm">โหลดใหม่</button>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <label class="chk-row" style="margin:0; flex:1;">
+              <input id="almMaster" type="checkbox" />
+              เปิดระบบปลุกรวม
+            </label>
+            <div style="display:flex; align-items:center; gap:6px; font-size:13px;">
+              <span>ดัง</span>
+              <input id="almVol" type="number" min="20" max="100" step="5" value="80" style="width:68px; padding:6px 8px;" />
+              <button id="btnSaveMaster" class="sec sm">บันทึก</button>
+            </div>
+          </div>
+          <div id="alarmSlots"></div>
+        </div>
+
+        <div class="card">
+          <h2>ระฆังสติ (Mindfulness Bell)</h2>
+          <label class="chk-row" style="margin-top:0;">
+            <input id="bellEn" type="checkbox" />
+            เปิดระฆังสติ
+          </label>
+          <label for="bellMode">โหมดเวลา</label>
+          <select id="bellMode">
+            <option value="0">ทุกต้นชั่วโมง (XX:00)</option>
+            <option value="1">ทุกๆ N นาที (คงที่)</option>
+            <option value="2">สุ่มช่วงเวลา (นาที)</option>
+          </select>
+          <div class="row" style="margin-top:8px;">
+            <div style="flex:1;">
+              <label for="bellFix" style="margin-top:4px;">ทุก N นาที</label>
+              <input id="bellFix" type="number" min="1" max="180" value="15" />
+            </div>
+            <div style="flex:1;">
+              <label for="bellRmin" style="margin-top:4px;">สุ่มต่ำสุด</label>
+              <input id="bellRmin" type="number" min="1" max="180" value="10" />
+            </div>
+            <div style="flex:1;">
+              <label for="bellRmax" style="margin-top:4px;">สุ่มสูงสุด</label>
+              <input id="bellRmax" type="number" min="1" max="180" value="30" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <div style="flex:1;">
+              <label for="bellQs" style="margin-top:4px;">งดดังตั้งแต่</label>
+              <input id="bellQs" type="time" value="21:00" />
+            </div>
+            <div style="flex:1;">
+              <label for="bellQe" style="margin-top:4px;">ถึงเวลา</label>
+              <input id="bellQe" type="time" value="06:00" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button id="btnSaveBell">บันทึกระฆังสติ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: RTC Time Sync -->
+      <div id="tab-time" class="tab-pane hidden">
+        <div class="card">
+          <h2>ซิงค์เวลาจากมือถือเข้า RTC</h2>
+          <p class="hint">
+            ใช้ตอนไม่มี Wi-Fi (เช่น แบตหมดจนเวลารีเซ็ต หรือเดินทาง) เพื่อส่งเวลาปัจจุบันของมือถือลงชิป RTC ของ ZEN CUBE ทันที
+          </p>
+          <div class="clock-big" id="phoneClock">--:--:--</div>
+          <div class="kv" style="margin-bottom:14px;">
+            <div class="k">เวลาบนเครื่อง</div><div class="v" id="stDeviceTime">-</div>
+          </div>
+          <div class="row">
+            <button id="btnSyncTime">ซิงค์เวลาจากมือถือตอนนี้</button>
+          </div>
         </div>
       </div>
     </div>
@@ -157,6 +298,8 @@
     let rxChar = null;
     let txChar = null;
     let rxBuffer = '';
+    let loadedQuotes = false;
+    let loadedAlarms = false;
     const enc = new TextEncoder();
     const dec = new TextDecoder();
 
@@ -173,7 +316,9 @@
       $('connBadge').className = 'badge' + (on ? ' on' : '');
       $('btnConnect').classList.toggle('hidden', on);
       $('btnDisconnect').classList.toggle('hidden', !on);
+      $('btnBleOff').classList.toggle('hidden', !on);
       $('panelConnected').classList.toggle('hidden', !on);
+      if (!on) { loadedQuotes = false; loadedAlarms = false; }
     }
 
     async function sendCmd(obj) {
@@ -188,6 +333,67 @@
         } else {
           await rxChar.writeValue(slice);
         }
+        if (i + chunk < bytes.length) await new Promise((r) => setTimeout(r, 20));
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function renderAlarmsUI(msg) {
+      $('almMaster').checked = !!msg.master;
+      $('almVol').value = msg.vol ?? 80;
+      const wrap = $('alarmSlots');
+      wrap.innerHTML = '';
+      (msg.slots || []).forEach((s) => {
+        const hh = String(s.h).padStart(2, '0');
+        const mm = String(s.m).padStart(2, '0');
+        const div = document.createElement('div');
+        div.className = 'alarm-card';
+        div.innerHTML = `
+          <div class="alarm-top">
+            <label class="chk-row" style="margin:0;">
+              <input type="checkbox" class="a-en" ${s.en ? 'checked' : ''} />
+              <span>#${s.i + 1}</span>
+            </label>
+            <input type="time" class="alarm-time a-time" value="${hh}:${mm}" />
+            <button type="button" class="sm a-save">บันทึก</button>
+          </div>
+          <div class="alarm-grid">
+            <input type="text" class="a-lb" value="${escapeHtml(s.lb || '')}" placeholder="ป้ายกำกับ (เช่น ตื่นนอน)" />
+            <select class="a-days">
+              <option value="127" ${s.days === 127 ? 'selected' : ''}>ทุกวัน</option>
+              <option value="62" ${s.days === 62 ? 'selected' : ''}>จ.-ศ.</option>
+              <option value="65" ${s.days === 65 ? 'selected' : ''}>ส.-อา.</option>
+              <option value="0" ${s.days === 0 ? 'selected' : ''}>ครั้งเดียว</option>
+            </select>
+          </div>
+        `;
+        div.querySelector('.a-save').onclick = async () => {
+          const [hStr, mStr] = div.querySelector('.a-time').value.split(':');
+          await sendCmd({
+            cmd: 'set_alarm',
+            i: s.i,
+            en: div.querySelector('.a-en').checked,
+            h: parseInt(hStr || '7', 10),
+            m: parseInt(mStr || '0', 10),
+            days: parseInt(div.querySelector('.a-days').value, 10),
+            lb: div.querySelector('.a-lb').value.trim()
+          });
+          setLog(`กำลังบันทึกนาฬิกาปลุก #${s.i + 1}...`);
+        };
+        wrap.appendChild(div);
+      });
+
+      if (msg.bell) {
+        $('bellEn').checked = !!msg.bell.en;
+        $('bellMode').value = String(msg.bell.mode ?? 2);
+        $('bellFix').value = msg.bell.fix ?? 15;
+        $('bellRmin').value = msg.bell.rmin ?? 10;
+        $('bellRmax').value = msg.bell.rmax ?? 30;
+        if (msg.bell.qs) $('bellQs').value = msg.bell.qs;
+        if (msg.bell.qe) $('bellQe').value = msg.bell.qe;
       }
     }
 
@@ -197,11 +403,12 @@
         $('stBat').textContent = `${msg.bat ?? '-'}%${msg.chg ? ' (กำลังชาร์จ)' : ''}`;
         $('stWifi').textContent = msg.wifi
           ? `${msg.ssid} (${msg.ip}, ${msg.rssi} dBm)`
-          : (msg.offline ? 'โหมดออฟไลน์' : 'ยังไม่เชื่อมต่อ');
+          : (msg.offline ? 'ปิด Wi-Fi (ออฟไลน์)' : 'ยังไม่เชื่อมต่อ');
         $('stSsid1').textContent = msg.ssid1 || '(ว่าง)';
         $('stSsid2').textContent = msg.ssid2
           ? `${msg.ssid2} (${msg.wifi2En ? 'เปิดใช้' : 'ปิดไว้'})`
           : '(ว่าง)';
+        $('stDeviceTime').textContent = msg.time || 'ยังไม่ซิงค์';
         setLog('อัปเดตสถานะล่าสุดแล้ว', 'ok');
       } else if (msg.type === 'scan') {
         const list = $('netList');
@@ -210,6 +417,7 @@
         if (nets.length === 0) {
           setLog('ไม่พบเครือข่าย Wi-Fi รอบตัว', 'err');
           list.classList.add('hidden');
+          $('btnScan').disabled = false;
           return;
         }
         nets.forEach((n) => {
@@ -236,17 +444,40 @@
         } else {
           setLog(`บันทึกแล้ว แต่ยังต่อ "${msg.ssid}" ไม่ติด (ตรวจรหัสผ่านหรือสัญญาณ)`, 'err');
         }
+      } else if (msg.type === 'quotes') {
+        loadedQuotes = true;
+        $('qtTotal').textContent = msg.total ?? 0;
+        $('qtCur').textContent = 'กำลังแสดง: ' + (msg.cur || '(ยังไม่มี)');
+        const list = $('quoteList');
+        list.innerHTML = '';
+        (msg.recent || []).forEach((q) => {
+          const div = document.createElement('div');
+          div.className = 'quote-item';
+          div.textContent = q.t;
+          list.appendChild(div);
+        });
+      } else if (msg.type === 'quote_added') {
+        $('btnAddQuote').disabled = false;
+        $('quoteInput').value = '';
+        setLog(`บันทึกคำคมเพิ่ม ${msg.added} รายการแล้ว (รวม ${msg.total} ข้อ)`, 'ok');
+      } else if (msg.type === 'alarms') {
+        loadedAlarms = true;
+        renderAlarmsUI(msg);
+      } else if (msg.type === 'alarm_saved') {
+        setLog('บันทึกนาฬิกาปลุกเรียบร้อยแล้ว', 'ok');
+      } else if (msg.type === 'bell_saved') {
+        setLog('บันทึกระฆังสติเรียบร้อยแล้ว', 'ok');
+      } else if (msg.type === 'time_synced') {
+        $('stDeviceTime').textContent = msg.time || '-';
+        setLog(`ซิงค์เวลาเข้า RTC สำเร็จ: ${msg.time}`, 'ok');
       } else if (msg.type === 'bye') {
         setLog('สั่งปิด BLE บนเครื่อง ZEN CUBE แล้ว', 'ok');
       } else if (msg.type === 'error') {
         setLog(`เกิดข้อผิดพลาด: ${msg.msg}`, 'err');
         $('btnScan').disabled = false;
         $('btnSaveWifi').disabled = false;
+        $('btnAddQuote').disabled = false;
       }
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
     function onTxNotify(event) {
@@ -263,6 +494,24 @@
         }
       }
     }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + target));
+        if (target === 'quotes' && !loadedQuotes) sendCmd({ cmd: 'get_quotes' });
+        if (target === 'alarms' && !loadedAlarms) sendCmd({ cmd: 'get_alarms' });
+        if (target === 'time') sendCmd({ cmd: 'status' });
+      };
+    });
+
+    // Live phone clock for Time Sync tab
+    setInterval(() => {
+      const d = new Date();
+      $('phoneClock').textContent = d.toTimeString().slice(0, 8);
+    }, 1000);
 
     $('btnConnect').onclick = async () => {
       if (!navigator.bluetooth) {
@@ -290,18 +539,15 @@
         setLog('เชื่อมต่อ ZEN-CUBE สำเร็จ! กำลังอ่านสถานะ...', 'ok');
         await sendCmd({ cmd: 'status' });
       } catch (err) {
-        if (err.name !== 'NotFoundError') {
-          setLog('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'err');
-        } else {
-          setLog('ยกเลิกการเลือกอุปกรณ์');
-        }
+        if (err.name !== 'NotFoundError') setLog('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'err');
+        else setLog('ยกเลิกการเลือกอุปกรณ์');
       }
     };
 
     $('btnDisconnect').onclick = () => {
       if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
     };
-
+    $('btnBleOff').onclick = () => sendCmd({ cmd: 'ble_off' });
     $('btnRefresh').onclick = () => sendCmd({ cmd: 'status' });
 
     $('btnScan').onclick = async () => {
@@ -321,17 +567,43 @@
       const ssid = $('wifiSsid').value.trim();
       const pass = $('wifiPass').value;
       const slot = parseInt($('wifiSlot').value, 10);
-      if (!ssid) {
-        setLog('กรุณาใส่ชื่อ Wi-Fi (SSID) ก่อนครับ', 'err');
-        return;
-      }
+      if (!ssid) { setLog('กรุณาใส่ชื่อ Wi-Fi (SSID) ก่อนครับ', 'err'); return; }
       $('btnSaveWifi').disabled = true;
       setLog(`กำลังส่ง "${ssid}" ไปยัง ZEN CUBE...`);
       await sendCmd({ cmd: 'set_wifi', slot, ssid, pass, wifi2En: slot === 2, connect: true });
     };
 
-    $('btnBleOff').onclick = async () => {
-      await sendCmd({ cmd: 'ble_off' });
+    $('btnAddQuote').onclick = async () => {
+      const text = $('quoteInput').value.trim();
+      if (!text) { setLog('กรุณาพิมพ์คำคมก่อนส่งครับ', 'err'); return; }
+      $('btnAddQuote').disabled = true;
+      setLog('กำลังส่งคำคมลง MicroSD...');
+      await sendCmd({ cmd: 'add_quote', text, showNow: $('quoteShowNow').checked });
+    };
+    $('btnNextQuote').onclick = () => sendCmd({ cmd: 'next_quote' });
+    $('btnReloadQuotes').onclick = () => sendCmd({ cmd: 'get_quotes' });
+
+    $('btnReloadAlarms').onclick = () => sendCmd({ cmd: 'get_alarms' });
+    $('btnSaveMaster').onclick = () => sendCmd({
+      cmd: 'set_alarm',
+      master: $('almMaster').checked,
+      vol: parseInt($('almVol').value || '80', 10)
+    });
+    $('btnSaveBell').onclick = () => sendCmd({
+      cmd: 'set_bell',
+      en: $('bellEn').checked,
+      mode: parseInt($('bellMode').value, 10),
+      fix: parseInt($('bellFix').value || '15', 10),
+      rmin: parseInt($('bellRmin').value || '10', 10),
+      rmax: parseInt($('bellRmax').value || '30', 10),
+      qs: $('bellQs').value || '21:00',
+      qe: $('bellQe').value || '06:00'
+    });
+
+    $('btnSyncTime').onclick = () => {
+      const epoch = Math.floor(Date.now() / 1000);
+      setLog('กำลังซิงค์เวลาจากมือถือเข้า RTC...');
+      sendCmd({ cmd: 'sync_time', epoch });
     };
 
     if ('serviceWorker' in navigator) {
