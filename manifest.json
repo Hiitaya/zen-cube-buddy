@@ -1,0 +1,18 @@
+{
+  "name": "ZEN CUBE BLE Companion",
+  "short_name": "ZEN CUBE",
+  "description": "ตั้งค่า Wi-Fi และควบคุม ZEN CUBE ผ่าน Bluetooth (ใช้งาน Offline ได้)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

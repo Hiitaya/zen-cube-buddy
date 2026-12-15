@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#18181b" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>ZEN CUBE · BLE</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #18181b;
+      --muted: #6b7280;
+      --line: #e5e2da;
+      --ok: #15803d;
+      --err: #b91c1c;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 16px 14px 40px;
+    }
+    .wrap { max-width: 460px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    }
+    .badge.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    h2 { font-size: 15px; margin: 0 0 10px; font-weight: 700; }
+    .hint { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      appearance: none; border: 1px solid var(--ink); background: var(--ink); color: #fff;
+      font-size: 14px; font-weight: 600; padding: 11px 14px; border-radius: 12px;
+      cursor: pointer; flex: 1; min-width: 110px;
+    }
+    button.sec { background: #fff; color: var(--ink); border-color: var(--line); }
+    button.danger { background: #fff; color: var(--err); border-color: #fecaca; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .kv { display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 13px; }
+    .kv .k { color: var(--muted); }
+    .kv .v { font-weight: 600; word-break: break-all; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px;
+      font-size: 15px; background: #faf9f6; color: var(--ink);
+    }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--muted); font-size: 12px;
+      padding: 6px 8px; min-width: auto; flex: none;
+    }
+    .net-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 220px; overflow-y: auto; }
+    .net-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+      background: #faf9f6; cursor: pointer; font-size: 14px;
+    }
+    .net-item:active { background: #ece9e1; }
+    .net-meta { font-size: 12px; color: var(--muted); }
+    .log {
+      font-size: 13px; padding: 10px 12px; border-radius: 10px;
+      background: #f3f1eb; color: var(--ink); min-height: 20px;
+    }
+    .log.ok { background: #ecfdf5; color: var(--ok); }
+    .log.err { background: #fef2f2; color: var(--err); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">ZEN CUBE · BLE</div>
+      <div id="connBadge" class="badge">ยังไม่เชื่อมต่อ</div>
+    </header>
+
+    <div class="card">
+      <p class="hint">
+        เปิด <b>บลูทูธ</b> บนเครื่อง ZEN CUBE ที่หน้า <b>1C (โหมดพกพา)</b> แล้วกดปุ่มเชื่อมต่อด้านล่าง
+      </p>
+      <div class="row">
+        <button id="btnConnect">เชื่อมต่อ ZEN-CUBE</button>
+        <button id="btnDisconnect" class="sec hidden">ตัดการเชื่อมต่อ</button>
+      </div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Chrome Android · Offline PWA)</div>
+    </div>
+
+    <div id="panelConnected" class="hidden">
+      <div class="card">
+        <h2>สถานะเครื่อง</h2>
+        <div class="kv">
+          <div class="k">เฟิร์มแวร์</div><div class="v" id="stFw">-</div>
+          <div class="k">แบตเตอรี่</div><div class="v" id="stBat">-</div>
+          <div class="k">Wi-Fi ตอนนี้</div><div class="v" id="stWifi">-</div>
+          <div class="k">Wi-Fi 1 (หลัก)</div><div class="v" id="stSsid1">-</div>
+          <div class="k">Wi-Fi 2 (สำรอง)</div><div class="v" id="stSsid2">-</div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button id="btnRefresh" class="sec">รีเฟรชสถานะ</button>
+          <button id="btnBleOff" class="danger">ปิด BLE บนเครื่อง</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>ตั้งค่า Wi-Fi ด่วน</h2>
+        <div class="row">
+          <button id="btnScan" class="sec">สแกน Wi-Fi รอบตัว</button>
+        </div>
+        <div id="netList" class="net-list hidden"></div>
+
+        <label for="wifiSlot">บันทึกในช่อง</label>
+        <select id="wifiSlot">
+          <option value="1">Wi-Fi 1 (หลัก)</option>
+          <option value="2">Wi-Fi 2 (สำรอง / คาเฟ่ / Hotspot)</option>
+        </select>
+
+        <label for="wifiSsid">ชื่อ Wi-Fi (SSID)</label>
+        <input id="wifiSsid" type="text" placeholder="เลือกจากรายการ หรือพิมพ์ชื่อ Wi-Fi" autocomplete="off" />
+
+        <label for="wifiPass">รหัสผ่าน Wi-Fi</label>
+        <div class="pw-wrap">
+          <input id="wifiPass" type="password" placeholder="เว้นว่างได้ถ้าไม่มีรหัส" autocomplete="off" />
+          <button type="button" id="btnPwToggle" class="pw-toggle">แสดง</button>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <button id="btnSaveWifi">บันทึกและเชื่อมต่อ Wi-Fi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SVC_UUID = '7a656e01-4355-4245-8000-00805f9b34fb';
+    const RX_UUID  = '7a656e02-4355-4245-8000-00805f9b34fb';
+    const TX_UUID  = '7a656e03-4355-4245-8000-00805f9b34fb';
+
+    let bleDevice = null;
+    let rxChar = null;
+    let txChar = null;
+    let rxBuffer = '';
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    const $ = (id) => document.getElementById(id);
+
+    function setLog(msg, cls = '') {
+      const el = $('statusBox');
+      el.textContent = msg;
+      el.className = 'log' + (cls ? ' ' + cls : '');
+    }
+
+    function setConnectedUI(on) {
+      $('connBadge').textContent = on ? 'เชื่อมต่อแล้ว' : 'ยังไม่เชื่อมต่อ';
+      $('connBadge').className = 'badge' + (on ? ' on' : '');
+      $('btnConnect').classList.toggle('hidden', on);
+      $('btnDisconnect').classList.toggle('hidden', !on);
+      $('panelConnected').classList.toggle('hidden', !on);
+    }
+
+    async function sendCmd(obj) {
+      if (!rxChar) return;
+      const str = JSON.stringify(obj) + '\n';
+      const bytes = enc.encode(str);
+      const chunk = 180;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        const slice = bytes.slice(i, i + chunk);
+        if (rxChar.writeValueWithoutResponse) {
+          await rxChar.writeValueWithoutResponse(slice);
+        } else {
+          await rxChar.writeValue(slice);
+        }
+      }
+    }
+
+    function handleIncomingJson(msg) {
+      if (msg.type === 'status') {
+        $('stFw').textContent = msg.fw || '-';
+        $('stBat').textContent = `${msg.bat ?? '-'}%${msg.chg ? ' (กำลังชาร์จ)' : ''}`;
+        $('stWifi').textContent = msg.wifi
+          ? `${msg.ssid} (${msg.ip}, ${msg.rssi} dBm)`
+          : (msg.offline ? 'โหมดออฟไลน์' : 'ยังไม่เชื่อมต่อ');
+        $('stSsid1').textContent = msg.ssid1 || '(ว่าง)';
+        $('stSsid2').textContent = msg.ssid2
+          ? `${msg.ssid2} (${msg.wifi2En ? 'เปิดใช้' : 'ปิดไว้'})`
+          : '(ว่าง)';
+        setLog('อัปเดตสถานะล่าสุดแล้ว', 'ok');
+      } else if (msg.type === 'scan') {
+        const list = $('netList');
+        list.innerHTML = '';
+        const nets = msg.nets || [];
+        if (nets.length === 0) {
+          setLog('ไม่พบเครือข่าย Wi-Fi รอบตัว', 'err');
+          list.classList.add('hidden');
+          return;
+        }
+        nets.forEach((n) => {
+          const div = document.createElement('div');
+          div.className = 'net-item';
+          div.innerHTML = `<span>${escapeHtml(n.s)}</span><span class="net-meta">${n.e ? '🔒 ' : ''}${n.r} dBm</span>`;
+          div.onclick = () => {
+            $('wifiSsid').value = n.s;
+            $('wifiPass').focus();
+            setLog(`เลือก Wi-Fi: ${n.s}`);
+          };
+          list.appendChild(div);
+        });
+        list.classList.remove('hidden');
+        setLog(`พบ Wi-Fi ${nets.length} เครือข่าย — จิ้มเพื่อเลือกได้เลย`, 'ok');
+        $('btnScan').disabled = false;
+      } else if (msg.type === 'saved') {
+        setLog(`บันทึก "${msg.ssid}" ลง Wi-Fi ${msg.slot} แล้ว — กำลังเชื่อมต่อ...`);
+      } else if (msg.type === 'wifi_result') {
+        $('btnSaveWifi').disabled = false;
+        if (msg.ok) {
+          setLog(`เชื่อมต่อ "${msg.ssid}" สำเร็จ! IP: ${msg.ip}`, 'ok');
+          sendCmd({ cmd: 'status' });
+        } else {
+          setLog(`บันทึกแล้ว แต่ยังต่อ "${msg.ssid}" ไม่ติด (ตรวจรหัสผ่านหรือสัญญาณ)`, 'err');
+        }
+      } else if (msg.type === 'bye') {
+        setLog('สั่งปิด BLE บนเครื่อง ZEN CUBE แล้ว', 'ok');
+      } else if (msg.type === 'error') {
+        setLog(`เกิดข้อผิดพลาด: ${msg.msg}`, 'err');
+        $('btnScan').disabled = false;
+        $('btnSaveWifi').disabled = false;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function onTxNotify(event) {
+      rxBuffer += dec.decode(event.target.value, { stream: true });
+      let idx;
+      while ((idx = rxBuffer.indexOf('\n')) >= 0) {
+        const line = rxBuffer.slice(0, idx).trim();
+        rxBuffer = rxBuffer.slice(idx + 1);
+        if (!line) continue;
+        try {
+          handleIncomingJson(JSON.parse(line));
+        } catch (e) {
+          console.warn('Bad JSON:', line, e);
+        }
+      }
+    }
+
+    $('btnConnect').onclick = async () => {
+      if (!navigator.bluetooth) {
+        setLog('เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth — กรุณาเปิดด้วย Google Chrome บน Android', 'err');
+        return;
+      }
+      try {
+        setLog('กำลังค้นหา ZEN-CUBE...');
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ services: [SVC_UUID] }, { namePrefix: 'ZEN-CUBE' }],
+          optionalServices: [SVC_UUID]
+        });
+        bleDevice.addEventListener('gattserverdisconnected', () => {
+          rxChar = null; txChar = null; rxBuffer = '';
+          setConnectedUI(false);
+          setLog('ตัดการเชื่อมต่อ BLE แล้ว');
+        });
+        const server = await bleDevice.gatt.connect();
+        const svc = await server.getPrimaryService(SVC_UUID);
+        rxChar = await svc.getCharacteristic(RX_UUID);
+        txChar = await svc.getCharacteristic(TX_UUID);
+        await txChar.startNotifications();
+        txChar.addEventListener('characteristicvaluechanged', onTxNotify);
+        setConnectedUI(true);
+        setLog('เชื่อมต่อ ZEN-CUBE สำเร็จ! กำลังอ่านสถานะ...', 'ok');
+        await sendCmd({ cmd: 'status' });
+      } catch (err) {
+        if (err.name !== 'NotFoundError') {
+          setLog('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'err');
+        } else {
+          setLog('ยกเลิกการเลือกอุปกรณ์');
+        }
+      }
+    };
+
+    $('btnDisconnect').onclick = () => {
+      if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+    };
+
+    $('btnRefresh').onclick = () => sendCmd({ cmd: 'status' });
+
+    $('btnScan').onclick = async () => {
+      $('btnScan').disabled = true;
+      setLog('กำลังสแกน Wi-Fi รอบตัวเครื่อง ZEN CUBE (~2 วินาที)...');
+      await sendCmd({ cmd: 'scan' });
+    };
+
+    $('btnPwToggle').onclick = () => {
+      const inp = $('wifiPass');
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      $('btnPwToggle').textContent = isPw ? 'ซ่อน' : 'แสดง';
+    };
+
+    $('btnSaveWifi').onclick = async () => {
+      const ssid = $('wifiSsid').value.trim();
+      const pass = $('wifiPass').value;
+      const slot = parseInt($('wifiSlot').value, 10);
+      if (!ssid) {
+        setLog('กรุณาใส่ชื่อ Wi-Fi (SSID) ก่อนครับ', 'err');
+        return;
+      }
+      $('btnSaveWifi').disabled = true;
+      setLog(`กำลังส่ง "${ssid}" ไปยัง ZEN CUBE...`);
+      await sendCmd({ cmd: 'set_wifi', slot, ssid, pass, wifi2En: slot === 2, connect: true });
+    };
+
+    $('btnBleOff').onclick = async () => {
+      await sendCmd({ cmd: 'ble_off' });
+    };
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
