@@ -1,4 +1,4 @@
-const CACHE_NAME = 'zen-cube-ble-v2';
+const CACHE_NAME = 'zen-cube-ble-v3';
 const ASSETS = [
   './',
   './index.html',

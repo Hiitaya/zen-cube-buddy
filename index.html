@@ -74,7 +74,7 @@
       font-size: 15px; background: #faf9f6; color: var(--ink); font-family: inherit;
     }
     textarea { min-height: 92px; resize: vertical; }
-    .chk-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; font-weight: 600; }
+    .chk-row { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; font-weight: 600; width: fit-content; }
     .chk-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
     .pw-wrap { position: relative; }
     .pw-toggle {
@@ -124,7 +124,7 @@
         <button id="btnDisconnect" class="sec hidden">ตัดการเชื่อมต่อ</button>
         <button id="btnBleOff" class="danger hidden">ปิด BLE</button>
       </div>
-      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v2)</div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v3)</div>
     </div>
 
     <div id="panelConnected" class="hidden">
@@ -147,7 +147,7 @@
             <div class="k">Wi-Fi 2 (สำรอง)</div><div class="v" id="stSsid2">-</div>
           </div>
           <div class="row" style="margin-top:12px;">
-            <button id="btnRefresh" class="sec">รีเฟรชสถานะ</button>
+            <button id="btnRefresh" class="sec">รีเฟรช</button>
           </div>
         </div>
 
@@ -200,7 +200,7 @@
         <div class="card">
           <div class="row" style="justify-content:space-between; margin-bottom:8px;">
             <h2 style="margin:0;">คำคมในเครื่อง (<span id="qtTotal">0</span>)</h2>
-            <button id="btnReloadQuotes" class="sec sm">โหลดใหม่</button>
+            <button id="btnReloadQuotes" class="sec sm">รีเฟรช</button>
           </div>
           <div class="hint" id="qtCur">กำลังแสดง: -</div>
           <div id="quoteList" class="quote-list"></div>
@@ -212,10 +212,10 @@
         <div class="card">
           <div class="row" style="justify-content:space-between; margin-bottom:8px;">
             <h2 style="margin:0;">นาฬิกาปลุก (5 ชุด)</h2>
-            <button id="btnReloadAlarms" class="sec sm">โหลดใหม่</button>
+            <button id="btnReloadAlarms" class="sec sm">รีเฟรช</button>
           </div>
-          <div class="row" style="margin-bottom:10px;">
-            <label class="chk-row" style="margin:0; flex:1;">
+          <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+            <label class="chk-row" style="margin:0;">
               <input id="almMaster" type="checkbox" />
               เปิดระบบปลุกรวม
             </label>
