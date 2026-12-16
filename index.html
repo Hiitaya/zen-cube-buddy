@@ -148,7 +148,7 @@
         <button id="btnDisconnect" class="sec">ตัดการเชื่อมต่อ</button>
         <button id="btnBleOff" class="danger">ปิด BLE บนเครื่อง</button>
       </div>
-      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v4)</div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v5)</div>
     </div>
 
     <div id="panelConnected" class="hidden">
@@ -581,7 +581,7 @@
       }
     }
 
-    $('btnConnRlcd').onclick = () => connectZenDevice('ZEN-OCLOCK', "ZEN o'CLOCK");
+    $('btnConnRlcd').onclick = () => connectZenDevice('ZEN-CLOK', "ZEN o'CLOCK");
     $('btnConnCube').onclick = () => connectZenDevice('ZEN-CUBE', 'ZEN CUBE');
     $('btnConnect').onclick = () => connectZenDevice(null, 'เครื่อง ZEN');
 
