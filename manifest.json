@@ -1,7 +1,7 @@
 {
-  "name": "ZEN CUBE BLE Companion",
-  "short_name": "ZEN CUBE",
-  "description": "ตั้งค่า Wi-Fi และควบคุม ZEN CUBE ผ่าน Bluetooth (ใช้งาน Offline ได้)",
+  "name": "ZEN BLE Companion",
+  "short_name": "ZEN BLE",
+  "description": "ตั้งค่า Wi-Fi และควบคุม ZEN o'CLOCK / ZEN CUBE ผ่าน Bluetooth (ใช้งาน Offline ได้)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

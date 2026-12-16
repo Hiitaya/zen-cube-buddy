@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#18181b" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <title>ZEN CUBE · BLE</title>
+  <title>ZEN · BLE Companion</title>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -105,26 +105,50 @@
     }
     .log.ok { background: #ecfdf5; color: var(--ok); }
     .log.err { background: #fef2f2; color: var(--err); }
+    .dev-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .dev-card {
+      border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 10px;
+      background: #faf9f6; text-align: left; cursor: pointer; color: var(--ink);
+      display: flex; flex-direction: column; gap: 3px; flex: none; min-width: 0;
+    }
+    .dev-card:active { background: #ece9e1; }
+    .dev-card .dev-name { font-size: 14px; font-weight: 800; }
+    .dev-card .dev-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .dev-card .dev-how { font-size: 11px; color: var(--ink); font-weight: 600; margin-top: 2px; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="brand">ZEN CUBE · BLE</div>
+      <div class="brand" id="brandTitle">ZEN · BLE</div>
       <div id="connBadge" class="badge">ยังไม่เชื่อมต่อ</div>
     </header>
 
     <div class="card">
-      <p class="hint">
-        เปิด <b>บลูทูธ</b> บนเครื่อง ZEN CUBE ที่หน้า <b>1C (โหมดพกพา)</b> แล้วกดปุ่มเชื่อมต่อ
-      </p>
-      <div class="row">
-        <button id="btnConnect">เชื่อมต่อ ZEN-CUBE</button>
-        <button id="btnDisconnect" class="sec hidden">ตัดการเชื่อมต่อ</button>
-        <button id="btnBleOff" class="danger hidden">ปิด BLE</button>
+      <div id="devicePicker">
+        <p class="hint" style="margin-bottom:8px;">เลือกรุ่นที่ต้องการเชื่อมต่อผ่าน Bluetooth:</p>
+        <div class="dev-grid">
+          <button type="button" class="dev-card" id="btnConnRlcd">
+            <span class="dev-name">ZEN o'CLOCK</span>
+            <span class="dev-sub">RLCD 4.2" ตั้งโต๊ะ</span>
+            <span class="dev-how">หน้า 6D → KEY 3x</span>
+          </button>
+          <button type="button" class="dev-card" id="btnConnCube">
+            <span class="dev-name">ZEN CUBE</span>
+            <span class="dev-sub">ePaper 1.54" พกพา</span>
+            <span class="dev-how">หน้า 1C → บลูทูธ</span>
+          </button>
+        </div>
+        <div class="row">
+          <button id="btnConnect" class="sec">ค้นหาทุกเครื่อง (Auto)</button>
+        </div>
       </div>
-      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v3)</div>
+      <div id="connectedBar" class="row hidden">
+        <button id="btnDisconnect" class="sec">ตัดการเชื่อมต่อ</button>
+        <button id="btnBleOff" class="danger">ปิด BLE บนเครื่อง</button>
+      </div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v4)</div>
     </div>
 
     <div id="panelConnected" class="hidden">
@@ -146,6 +170,10 @@
             <div class="k">Wi-Fi 1 (หลัก)</div><div class="v" id="stSsid1">-</div>
             <div class="k">Wi-Fi 2 (สำรอง)</div><div class="v" id="stSsid2">-</div>
           </div>
+          <label class="chk-row" style="margin-top:10px;">
+            <input id="chkWifi2En" type="checkbox" />
+            เปิดใช้ Wi-Fi 2 (ติ๊กออกเมื่อกลับบ้านเพื่อประหยัดแบต)
+          </label>
           <div class="row" style="margin-top:12px;">
             <button id="btnRefresh" class="sec">รีเฟรช</button>
           </div>
@@ -182,7 +210,7 @@
       <!-- TAB 2: Quotes (SD /quotes/quotes.txt) -->
       <div id="tab-quotes" class="tab-pane hidden">
         <div class="card">
-          <h2>ส่งคำคมลง ZEN CUBE (ออฟไลน์ได้)</h2>
+          <h2>ส่งคำคมลงเครื่อง (ออฟไลน์ได้)</h2>
           <p class="hint">
             บันทึกลง <code>/quotes/quotes.txt</code> บน MicroSD — ใส่ชื่อผู้แต่งด้วย <code> — ชื่อ</code> ได้ (วางหลายบรรทัดพร้อมกันได้)
           </p>
@@ -217,7 +245,7 @@
           <div class="row" style="justify-content:space-between; margin-bottom:10px;">
             <label class="chk-row" style="margin:0;">
               <input id="almMaster" type="checkbox" />
-              เปิดระบบปลุกรวม
+              เปิดระบบปลุกรวม (บันทึกทันที)
             </label>
             <div style="display:flex; align-items:center; gap:6px; font-size:13px;">
               <span>ดัง</span>
@@ -275,7 +303,7 @@
         <div class="card">
           <h2>ซิงค์เวลาจากมือถือเข้า RTC</h2>
           <p class="hint">
-            ใช้ตอนไม่มี Wi-Fi (เช่น แบตหมดจนเวลารีเซ็ต หรือเดินทาง) เพื่อส่งเวลาปัจจุบันของมือถือลงชิป RTC ของ ZEN CUBE ทันที
+            ใช้ตอนไม่มี Wi-Fi (เช่น แบตหมดจนเวลารีเซ็ต หรือเดินทาง) เพื่อส่งเวลาปัจจุบันของมือถือลงชิป RTC ของเครื่องทันที
           </p>
           <div class="clock-big" id="phoneClock">--:--:--</div>
           <div class="kv" style="margin-bottom:14px;">
@@ -312,11 +340,11 @@
     }
 
     function setConnectedUI(on) {
+      $('brandTitle').textContent = on ? `${connectedLabel} · BLE` : 'ZEN · BLE';
       $('connBadge').textContent = on ? 'เชื่อมต่อแล้ว' : 'ยังไม่เชื่อมต่อ';
       $('connBadge').className = 'badge' + (on ? ' on' : '');
-      $('btnConnect').classList.toggle('hidden', on);
-      $('btnDisconnect').classList.toggle('hidden', !on);
-      $('btnBleOff').classList.toggle('hidden', !on);
+      $('devicePicker').classList.toggle('hidden', on);
+      $('connectedBar').classList.toggle('hidden', !on);
       $('panelConnected').classList.toggle('hidden', !on);
       if (!on) { loadedQuotes = false; loadedAlarms = false; }
     }
@@ -408,8 +436,11 @@
         $('stSsid2').textContent = msg.ssid2
           ? `${msg.ssid2} (${msg.wifi2En ? 'เปิดใช้' : 'ปิดไว้'})`
           : '(ว่าง)';
+        $('chkWifi2En').checked = !!msg.wifi2En;
         $('stDeviceTime').textContent = msg.time || 'ยังไม่ซิงค์';
         setLog('อัปเดตสถานะล่าสุดแล้ว', 'ok');
+      } else if (msg.type === 'wifi2_saved') {
+        setLog(msg.en ? 'เปิดใช้ Wi-Fi 2 (สำรอง) แล้ว' : 'ปิด Wi-Fi 2 (สำรอง) แล้ว — ประหยัดแบตขึ้น', 'ok');
       } else if (msg.type === 'scan') {
         const list = $('netList');
         list.innerHTML = '';
@@ -471,7 +502,7 @@
         $('stDeviceTime').textContent = msg.time || '-';
         setLog(`ซิงค์เวลาเข้า RTC สำเร็จ: ${msg.time}`, 'ok');
       } else if (msg.type === 'bye') {
-        setLog('สั่งปิด BLE บนเครื่อง ZEN CUBE แล้ว', 'ok');
+        setLog(`สั่งปิด BLE บน ${connectedLabel} แล้ว`, 'ok');
       } else if (msg.type === 'error') {
         setLog(`เกิดข้อผิดพลาด: ${msg.msg}`, 'err');
         $('btnScan').disabled = false;
@@ -513,21 +544,27 @@
       $('phoneClock').textContent = d.toTimeString().slice(0, 8);
     }, 1000);
 
-    $('btnConnect').onclick = async () => {
+    let connectedLabel = 'ZEN';
+
+    async function connectZenDevice(prefixFilter, label) {
       if (!navigator.bluetooth) {
         setLog('เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth — กรุณาเปิดด้วย Google Chrome บน Android', 'err');
         return;
       }
       try {
-        setLog('กำลังค้นหา ZEN-CUBE...');
+        setLog(`กำลังค้นหา ${label}...`);
+        const filters = prefixFilter
+          ? [{ namePrefix: prefixFilter, services: [SVC_UUID] }, { namePrefix: prefixFilter }]
+          : [{ services: [SVC_UUID] }, { namePrefix: 'ZEN-' }];
         bleDevice = await navigator.bluetooth.requestDevice({
-          filters: [{ services: [SVC_UUID] }, { namePrefix: 'ZEN-CUBE' }],
+          filters,
           optionalServices: [SVC_UUID]
         });
+        connectedLabel = bleDevice.name || label;
         bleDevice.addEventListener('gattserverdisconnected', () => {
           rxChar = null; txChar = null; rxBuffer = '';
           setConnectedUI(false);
-          setLog('ตัดการเชื่อมต่อ BLE แล้ว');
+          setLog(`ตัดการเชื่อมต่อ ${connectedLabel} แล้ว`);
         });
         const server = await bleDevice.gatt.connect();
         const svc = await server.getPrimaryService(SVC_UUID);
@@ -536,12 +573,22 @@
         await txChar.startNotifications();
         txChar.addEventListener('characteristicvaluechanged', onTxNotify);
         setConnectedUI(true);
-        setLog('เชื่อมต่อ ZEN-CUBE สำเร็จ! กำลังอ่านสถานะ...', 'ok');
+        setLog(`เชื่อมต่อ ${connectedLabel} สำเร็จ! กำลังอ่านสถานะ...`, 'ok');
         await sendCmd({ cmd: 'status' });
       } catch (err) {
         if (err.name !== 'NotFoundError') setLog('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'err');
         else setLog('ยกเลิกการเลือกอุปกรณ์');
       }
+    }
+
+    $('btnConnRlcd').onclick = () => connectZenDevice('ZEN-OCLOCK', "ZEN o'CLOCK");
+    $('btnConnCube').onclick = () => connectZenDevice('ZEN-CUBE', 'ZEN CUBE');
+    $('btnConnect').onclick = () => connectZenDevice(null, 'เครื่อง ZEN');
+
+    $('chkWifi2En').onchange = () => {
+      const en = $('chkWifi2En').checked;
+      setLog(en ? 'กำลังเปิดใช้ Wi-Fi 2...' : 'กำลังปิด Wi-Fi 2...');
+      sendCmd({ cmd: 'set_wifi2_en', en });
     };
 
     $('btnDisconnect').onclick = () => {
@@ -552,7 +599,7 @@
 
     $('btnScan').onclick = async () => {
       $('btnScan').disabled = true;
-      setLog('กำลังสแกน Wi-Fi รอบตัวเครื่อง ZEN CUBE (~2 วินาที)...');
+      setLog(`กำลังสแกน Wi-Fi รอบตัว ${connectedLabel} (~2 วินาที)...`);
       await sendCmd({ cmd: 'scan' });
     };
 
@@ -569,7 +616,7 @@
       const slot = parseInt($('wifiSlot').value, 10);
       if (!ssid) { setLog('กรุณาใส่ชื่อ Wi-Fi (SSID) ก่อนครับ', 'err'); return; }
       $('btnSaveWifi').disabled = true;
-      setLog(`กำลังส่ง "${ssid}" ไปยัง ZEN CUBE...`);
+      setLog(`กำลังส่ง "${ssid}" ไปยัง ${connectedLabel}...`);
       await sendCmd({ cmd: 'set_wifi', slot, ssid, pass, wifi2En: slot === 2, connect: true });
     };
 
@@ -584,6 +631,14 @@
     $('btnReloadQuotes').onclick = () => sendCmd({ cmd: 'get_quotes' });
 
     $('btnReloadAlarms').onclick = () => sendCmd({ cmd: 'get_alarms' });
+    $('almMaster').onchange = () => {
+      setLog($('almMaster').checked ? 'กำลังเปิดระบบปลุกรวม...' : 'กำลังปิดระบบปลุกรวม...');
+      sendCmd({
+        cmd: 'set_alarm',
+        master: $('almMaster').checked,
+        vol: parseInt($('almVol').value || '80', 10)
+      });
+    };
     $('btnSaveMaster').onclick = () => sendCmd({
       cmd: 'set_alarm',
       master: $('almMaster').checked,
