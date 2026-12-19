@@ -296,6 +296,41 @@
             <button id="btnSaveBell">บันทึกระฆังสติ</button>
           </div>
         </div>
+
+        <div class="card">
+          <h2>แจ้งเตือนวันโกน / วันพระ</h2>
+          <label class="chk-row" style="margin-top:0;">
+            <input id="wpEn" type="checkbox" checked />
+            เปิดการแจ้งเตือนวันโกน / วันพระ
+          </label>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:12px;">
+            <label class="chk-row" style="margin:0;"><input id="wpD0" type="checkbox" checked /> ก่อนวันโกน</label>
+            <label class="chk-row" style="margin:0;"><input id="wpD1" type="checkbox" checked /> วันโกน</label>
+            <label class="chk-row" style="margin:0;"><input id="wpD2" type="checkbox" checked /> วันพระ</label>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div style="flex:1;">
+              <label class="chk-row" style="margin:0 0 4px;"><input id="wpSE0" type="checkbox" checked /> รอบ 1</label>
+              <input id="wpST0" type="time" value="07:00" />
+            </div>
+            <div style="flex:1;">
+              <label class="chk-row" style="margin:0 0 4px;"><input id="wpSE1" type="checkbox" checked /> รอบ 2</label>
+              <input id="wpST1" type="time" value="08:00" />
+            </div>
+            <div style="flex:1;">
+              <label class="chk-row" style="margin:0 0 4px;"><input id="wpSE2" type="checkbox" checked /> รอบ 3</label>
+              <input id="wpST2" type="time" value="09:00" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <button id="btnSaveWp">บันทึกเตือนวันพระ</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button id="btnTestWp1" class="secondary" style="font-size:12px;padding:8px;">ทดสอบ: ก่อนวันโกน</button>
+            <button id="btnTestWp2" class="secondary" style="font-size:12px;padding:8px;">ทดสอบ: วันโกน</button>
+            <button id="btnTestWp3" class="secondary" style="font-size:12px;padding:8px;">ทดสอบ: วันพระ</button>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 4: RTC Time Sync -->
@@ -423,6 +458,19 @@
         if (msg.bell.qs) $('bellQs').value = msg.bell.qs;
         if (msg.bell.qe) $('bellQe').value = msg.bell.qe;
       }
+      if (msg.wp) {
+        $('wpEn').checked = !!msg.wp.en;
+        const dm = msg.wp.days ?? 7;
+        $('wpD0').checked = !!(dm & 1);
+        $('wpD1').checked = !!(dm & 2);
+        $('wpD2').checked = !!(dm & 4);
+        if (Array.isArray(msg.wp.s)) {
+          msg.wp.s.slice(0, 3).forEach((sl, idx) => {
+            $('wpSE' + idx).checked = !!sl.en;
+            if (sl.t) $('wpST' + idx).value = sl.t;
+          });
+        }
+      }
     }
 
     function handleIncomingJson(msg) {
@@ -498,6 +546,10 @@
         setLog('บันทึกนาฬิกาปลุกเรียบร้อยแล้ว', 'ok');
       } else if (msg.type === 'bell_saved') {
         setLog('บันทึกระฆังสติเรียบร้อยแล้ว', 'ok');
+      } else if (msg.type === 'wp_saved') {
+        setLog('บันทึกแจ้งเตือนวันโกน / วันพระเรียบร้อยแล้ว', 'ok');
+      } else if (msg.type === 'wp_tested') {
+        setLog('ส่งคำสั่งทดสอบป๊อปอัปวันพระแล้ว', 'ok');
       } else if (msg.type === 'time_synced') {
         $('stDeviceTime').textContent = msg.time || '-';
         setLog(`ซิงค์เวลาเข้า RTC สำเร็จ: ${msg.time}`, 'ok');
@@ -654,6 +706,23 @@
       qs: $('bellQs').value || '21:00',
       qe: $('bellQe').value || '06:00'
     });
+    $('btnSaveWp').onclick = () => {
+      const days = ($('wpD0').checked ? 1 : 0) | ($('wpD1').checked ? 2 : 0) | ($('wpD2').checked ? 4 : 0);
+      sendCmd({
+        cmd: 'set_wp',
+        en: $('wpEn').checked,
+        days,
+        s: [
+          { en: $('wpSE0').checked, t: $('wpST0').value || '07:00' },
+          { en: $('wpSE1').checked, t: $('wpST1').value || '08:00' },
+          { en: $('wpSE2').checked, t: $('wpST2').value || '09:00' }
+        ]
+      });
+      setLog('กำลังบันทึกแจ้งเตือนวันโกน / วันพระ...');
+    };
+    $('btnTestWp1').onclick = () => sendCmd({ cmd: 'test_wp', k: 1 });
+    $('btnTestWp2').onclick = () => sendCmd({ cmd: 'test_wp', k: 2 });
+    $('btnTestWp3').onclick = () => sendCmd({ cmd: 'test_wp', k: 3 });
 
     $('btnSyncTime').onclick = () => {
       const epoch = Math.floor(Date.now() / 1000);
