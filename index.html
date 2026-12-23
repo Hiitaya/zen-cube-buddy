@@ -129,15 +129,20 @@
       <div id="devicePicker">
         <p class="hint" style="margin-bottom:8px;">เลือกรุ่นที่ต้องการเชื่อมต่อผ่าน Bluetooth:</p>
         <div class="dev-grid">
-          <button type="button" class="dev-card" id="btnConnRlcd">
-            <span class="dev-name">ZEN o'CLOCK</span>
+          <button type="button" class="dev-card" id="btnConnRlcd" style="border-color:#86efac;background:#f0fdf4;">
+            <span class="dev-name" style="color:#143322;">ZEN o'CLOCK</span>
             <span class="dev-sub">RLCD 4.2" ตั้งโต๊ะ</span>
             <span class="dev-how">หน้า 6D → KEY 3x</span>
           </button>
-          <button type="button" class="dev-card" id="btnConnCube">
-            <span class="dev-name">ZEN CUBE</span>
+          <button type="button" class="dev-card" id="btnConnCube" style="border-color:#c4b5fd;background:#f5f3ff;">
+            <span class="dev-name" style="color:#2e1f5e;">ZEN CUBE</span>
             <span class="dev-sub">ePaper 1.54" พกพา</span>
             <span class="dev-how">หน้า 1C → บลูทูธ</span>
+          </button>
+          <button type="button" class="dev-card" id="btnConnTouch" style="grid-column:span 2;border-color:#7dd3fc;background:#f0f9ff;">
+            <span class="dev-name" style="color:#0c4a6e;">ZEN TOUCH</span>
+            <span class="dev-sub">RLCD 4.2" จอสัมผัส (4.2B-Touch)</span>
+            <span class="dev-how">ปัดลง 1C → บลูทูธ หรือ หน้า 6D → แตะ BLE</span>
           </button>
         </div>
         <div class="row">
@@ -148,7 +153,7 @@
         <button id="btnDisconnect" class="sec">ตัดการเชื่อมต่อ</button>
         <button id="btnBleOff" class="danger">ปิด BLE บนเครื่อง</button>
       </div>
-      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v5)</div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v7)</div>
     </div>
 
     <div id="panelConnected" class="hidden">
@@ -635,6 +640,7 @@
 
     $('btnConnRlcd').onclick = () => connectZenDevice('ZEN-CLOK', "ZEN o'CLOCK");
     $('btnConnCube').onclick = () => connectZenDevice('ZEN-CUBE', 'ZEN CUBE');
+    $('btnConnTouch').onclick = () => connectZenDevice('ZEN-TOCH', 'ZEN TOUCH');
     $('btnConnect').onclick = () => connectZenDevice(null, 'เครื่อง ZEN');
 
     $('chkWifi2En').onchange = () => {
