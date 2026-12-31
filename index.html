@@ -153,7 +153,7 @@
         <button id="btnDisconnect" class="sec">ตัดการเชื่อมต่อ</button>
         <button id="btnBleOff" class="danger">ปิด BLE บนเครื่อง</button>
       </div>
-      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v9)</div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v10)</div>
     </div>
 
     <div id="panelConnected" class="hidden">
@@ -173,14 +173,16 @@
             <div class="k">แบตเตอรี่</div><div class="v" id="stBat">-</div>
             <div class="k">Wi-Fi ตอนนี้</div><div class="v" id="stWifi">-</div>
             <div class="k">Wi-Fi 1 (หลัก)</div><div class="v" id="stSsid1">-</div>
-            <div class="k">Wi-Fi 2 (สำรอง)</div><div class="v" id="stSsid2">-</div>
+            <div class="k">โรมมิ่ง (2–8)</div><div class="v" id="stSsid2">-</div>
           </div>
           <label class="chk-row" style="margin-top:10px;">
             <input id="chkWifi2En" type="checkbox" />
-            เปิดใช้ Wi-Fi 2 (ติ๊กออกเมื่อกลับบ้านเพื่อประหยัดแบต)
+            เปิดใช้โรมมิ่ง Wi-Fi หลายจุด (เลือกตัวแรงสุดอัตโนมัติ)
           </label>
+          <div id="savedWifiList" class="net-list hidden"></div>
           <div class="row" style="margin-top:12px;">
-            <button id="btnRefresh" class="sec">รีเฟรช</button>
+            <button id="btnAutoRoam">ต่อตัวแรงสุด (Auto)</button>
+            <button id="btnRefresh" class="sec sm">รีเฟรช</button>
           </div>
         </div>
 
@@ -193,8 +195,8 @@
 
           <label for="wifiSlot">บันทึกในช่อง</label>
           <select id="wifiSlot">
-            <option value="1">Wi-Fi 1 (หลัก)</option>
-            <option value="2">Wi-Fi 2 (สำรอง / คาเฟ่ / Hotspot)</option>
+            <option value="2">เพิ่มเข้ากลุ่มโรมมิ่ง (Auto · สูงสุด 7 จุด)</option>
+            <option value="1">Wi-Fi 1 (หลัก / บ้าน)</option>
           </select>
 
           <label for="wifiSsid">ชื่อ Wi-Fi (SSID)</label>
@@ -492,14 +494,48 @@
           ? `${msg.ssid} (${msg.ip}, ${msg.rssi} dBm)`
           : (msg.offline ? 'ปิด Wi-Fi (ออฟไลน์)' : 'ยังไม่เชื่อมต่อ');
         $('stSsid1').textContent = msg.ssid1 || '(ว่าง)';
-        $('stSsid2').textContent = msg.ssid2
-          ? `${msg.ssid2} (${msg.wifi2En ? 'เปิดใช้' : 'ปิดไว้'})`
-          : '(ว่าง)';
+        const wList = Array.isArray(msg.wifiList) ? msg.wifiList : [];
+        if (wList.length > 0) {
+          $('stSsid2').textContent = `${wList.length}/7 จุด (${msg.wifi2En ? 'เปิดโรมมิ่ง' : 'ปิดไว้'})`;
+        } else {
+          $('stSsid2').textContent = msg.ssid2
+            ? `${msg.ssid2} (${msg.wifi2En ? 'เปิดใช้' : 'ปิดไว้'})`
+            : '(ว่าง)';
+        }
+        const savedWrap = $('savedWifiList');
+        savedWrap.innerHTML = '';
+        if (wList.length > 0) {
+          wList.forEach((w) => {
+            const div = document.createElement('div');
+            div.className = 'quote-item';
+            div.innerHTML = `<span style="font-weight:600;word-break:break-all;">#${w.i + 2} ${escapeHtml(w.s)}</span>` +
+              `<span style="display:flex;gap:6px;flex-shrink:0;">` +
+              `<button type="button" class="sec sm w-conn">ต่อ</button>` +
+              `<button type="button" class="danger sm w-del">ลบ</button></span>`;
+            div.querySelector('.w-conn').onclick = () => {
+              setLog(`กำลังเชื่อมต่อ "${w.s}"...`);
+              sendCmd({ cmd: 'connect_wifi', i: w.i + 1 });
+            };
+            div.querySelector('.w-del').onclick = () => {
+              if (!confirm(`ลบ "${w.s}" ออกจากรายการโรมมิ่ง?`)) return;
+              setLog(`กำลังลบ "${w.s}"...`);
+              sendCmd({ cmd: 'del_wifi', i: w.i });
+            };
+            savedWrap.appendChild(div);
+          });
+          savedWrap.classList.remove('hidden');
+        } else {
+          savedWrap.classList.add('hidden');
+        }
         $('chkWifi2En').checked = !!msg.wifi2En;
         $('stDeviceTime').textContent = msg.time || 'ยังไม่ซิงค์';
         setLog('อัปเดตสถานะล่าสุดแล้ว', 'ok');
       } else if (msg.type === 'wifi2_saved') {
-        setLog(msg.en ? 'เปิดใช้ Wi-Fi 2 (สำรอง) แล้ว' : 'ปิด Wi-Fi 2 (สำรอง) แล้ว — ประหยัดแบตขึ้น', 'ok');
+        setLog(msg.en ? 'เปิดใช้โรมมิ่ง Wi-Fi หลายจุดแล้ว' : 'ปิดโรมมิ่ง Wi-Fi แล้ว — ประหยัดแบตขึ้น', 'ok');
+      } else if (msg.type === 'wifi_deleted') {
+        setLog('ลบ Wi-Fi ออกจากรายการโรมมิ่งแล้ว', 'ok');
+      } else if (msg.type === 'connecting') {
+        setLog(`กำลังเชื่อมต่อ "${msg.ssid}"...`);
       } else if (msg.type === 'scan') {
         if (window._scanUnlockTimer) { clearTimeout(window._scanUnlockTimer); window._scanUnlockTimer = null; }
         const list = $('netList');
@@ -663,6 +699,10 @@
     };
     $('btnBleOff').onclick = () => sendCmd({ cmd: 'ble_off' });
     $('btnRefresh').onclick = () => sendCmd({ cmd: 'status' });
+    $('btnAutoRoam').onclick = () => {
+      setLog('กำลังสแกนหาจุด Wi-Fi ที่บันทึกไว้ซึ่งสัญญาณแรงสุด...');
+      sendCmd({ cmd: 'connect_wifi', i: -1 });
+    };
 
     $('btnScan').onclick = async () => {
       $('btnScan').disabled = true;
