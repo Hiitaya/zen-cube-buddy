@@ -153,7 +153,7 @@
         <button id="btnDisconnect" class="sec">ตัดการเชื่อมต่อ</button>
         <button id="btnBleOff" class="danger">ปิด BLE บนเครื่อง</button>
       </div>
-      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v7)</div>
+      <div id="statusBox" class="log" style="margin-top:10px;">พร้อมใช้งาน (Offline PWA v9)</div>
     </div>
 
     <div id="panelConnected" class="hidden">
@@ -289,6 +289,10 @@
           </div>
           <div class="row" style="margin-top:8px;">
             <div style="flex:1;">
+              <label for="bellVol" style="margin-top:4px;">ความดังระฆัง (10–100%)</label>
+              <input id="bellVol" type="number" min="10" max="100" step="5" value="70" />
+            </div>
+            <div style="flex:1;">
               <label for="bellQs" style="margin-top:4px;">งดดังตั้งแต่</label>
               <input id="bellQs" type="time" value="21:00" />
             </div>
@@ -299,6 +303,7 @@
           </div>
           <div class="row" style="margin-top:12px;">
             <button id="btnSaveBell">บันทึกระฆังสติ</button>
+            <button id="btnTestBell" class="sec">ทดสอบระฆัง</button>
           </div>
         </div>
 
@@ -460,6 +465,7 @@
         $('bellFix').value = msg.bell.fix ?? 15;
         $('bellRmin').value = msg.bell.rmin ?? 10;
         $('bellRmax').value = msg.bell.rmax ?? 30;
+        $('bellVol').value = msg.bell.vol ?? 70;
         if (msg.bell.qs) $('bellQs').value = msg.bell.qs;
         if (msg.bell.qe) $('bellQe').value = msg.bell.qe;
       }
@@ -495,6 +501,7 @@
       } else if (msg.type === 'wifi2_saved') {
         setLog(msg.en ? 'เปิดใช้ Wi-Fi 2 (สำรอง) แล้ว' : 'ปิด Wi-Fi 2 (สำรอง) แล้ว — ประหยัดแบตขึ้น', 'ok');
       } else if (msg.type === 'scan') {
+        if (window._scanUnlockTimer) { clearTimeout(window._scanUnlockTimer); window._scanUnlockTimer = null; }
         const list = $('netList');
         list.innerHTML = '';
         const nets = msg.nets || [];
@@ -551,6 +558,8 @@
         setLog('บันทึกนาฬิกาปลุกเรียบร้อยแล้ว', 'ok');
       } else if (msg.type === 'bell_saved') {
         setLog('บันทึกระฆังสติเรียบร้อยแล้ว', 'ok');
+      } else if (msg.type === 'bell_tested') {
+        setLog('ส่งคำสั่งตีระฆังสติทดสอบแล้ว', 'ok');
       } else if (msg.type === 'wp_saved') {
         setLog('บันทึกแจ้งเตือนวันโกน / วันพระเรียบร้อยแล้ว', 'ok');
       } else if (msg.type === 'wp_tested') {
@@ -657,6 +666,11 @@
 
     $('btnScan').onclick = async () => {
       $('btnScan').disabled = true;
+      if (window._scanUnlockTimer) clearTimeout(window._scanUnlockTimer);
+      window._scanUnlockTimer = setTimeout(() => {
+        $('btnScan').disabled = false;
+        window._scanUnlockTimer = null;
+      }, 15000);
       setLog(`กำลังสแกน Wi-Fi รอบตัว ${connectedLabel} (~2 วินาที)...`);
       await sendCmd({ cmd: 'scan' });
     };
@@ -709,9 +723,11 @@
       fix: parseInt($('bellFix').value || '15', 10),
       rmin: parseInt($('bellRmin').value || '10', 10),
       rmax: parseInt($('bellRmax').value || '30', 10),
+      vol: parseInt($('bellVol').value || '70', 10),
       qs: $('bellQs').value || '21:00',
       qe: $('bellQe').value || '06:00'
     });
+    $('btnTestBell').onclick = () => sendCmd({ cmd: 'test_bell' });
     $('btnSaveWp').onclick = () => {
       const days = ($('wpD0').checked ? 1 : 0) | ($('wpD1').checked ? 2 : 0) | ($('wpD2').checked ? 4 : 0);
       sendCmd({
